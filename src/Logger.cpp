@@ -19,22 +19,22 @@ void Logger::_log(LogLevel log_level, const char* file, int line, const char* fu
 
     switch (log_level) {
         case Debug:
-            log_(file, line, function, COLOR_CYAN, "DEBUG", buffer);
+            log_(file, line, function, COLOR_CYAN, "D", buffer);
             break;
         case Info:
-            log_(file, line, function, COLOR_GREEN, "INFO", buffer);
+            log_(file, line, function, COLOR_GREEN, "I", buffer);
             break;
         case Warning:
-            log_(file, line, function, COLOR_YELLOW, "WARNING", buffer);
+            log_(file, line, function, COLOR_YELLOW, "W", buffer);
             break;
         case Error:
-            log_(file, line, function, COLOR_RED, "ERROR", buffer);
+            log_(file, line, function, COLOR_RED, "E", buffer);
             break;
         case Critical:
             char prefix[BUFFER_SIZE];
             strcpy(prefix, COLOR_RED);
             strcat(prefix, TEXT_BOLD);
-            log_(file, line, function, prefix, "CRITICAL", buffer);
+            log_(file, line, function, prefix, "C", buffer);
             break;
     }
     
