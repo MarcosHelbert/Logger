@@ -40,6 +40,7 @@ void Logger::_log(LogLevel log_level, const char* file, int line, const char* fu
 void Logger::log_(const char* file, int line, const char* function, const char* color, const char* prefix, char* buffer) {
     String formatted_message = formatter_.format({
         {"time", getTime()},
+        {"iso8601", getISO8601()},
         {"level", prefix},
         {"file", file},
         {"function", function},
@@ -67,6 +68,17 @@ String Logger::getTime() {
     strftime(buffer, 20, "%Y-%m-%d %H:%M:%S", localtime(&now));
     return String(buffer);
     
+}
+
+String Logger::getISO8601() {
+    char                buffer[32];
+    struct timeval      tv;
+    int                 len;
+
+    gettimeofday(&tv, nullptr);
+    len = strftime(buffer, sizeof(buffer), "%Y-%m-%dT%H:%M:%S", gmtime(&tv.tv_sec));
+    snprintf(&buffer[len], sizeof(buffer) - len, ".%03ldZ", tv.tv_usec / 1000);
+    return String(buffer);
 }
 
 void Logger::Formatter::setFormat(const String& format) {

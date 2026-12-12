@@ -50,6 +50,7 @@ class Logger {
         void log_(const char* file, int line, const char* function, const char* color, const char* prefix, char* buffer);
 
         String getTime();
+        String getISO8601();
         unsigned long timestamp_ = 0;
         LogLevel log_level_;
 
