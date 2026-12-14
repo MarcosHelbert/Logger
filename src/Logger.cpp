@@ -19,22 +19,19 @@ void Logger::_log(LogLevel log_level, const char* file, int line, const char* fu
 
     switch (log_level) {
         case Debug:
-            log_(file, line, function, COLOR_CYAN, "DEBUG", buffer);
+            log_(file, line, function, COLOR_CYAN, "[D]", buffer);
             break;
         case Info:
-            log_(file, line, function, COLOR_GREEN, "INFO", buffer);
+            log_(file, line, function, COLOR_GREEN, "[I]", buffer);
             break;
         case Warning:
-            log_(file, line, function, COLOR_YELLOW, "WARNING", buffer);
+            log_(file, line, function, COLOR_YELLOW, "[W]", buffer);
             break;
         case Error:
-            log_(file, line, function, COLOR_RED, "ERROR", buffer);
+            log_(file, line, function, COLOR_RED, "[E]", buffer);
             break;
         case Critical:
-            char prefix[BUFFER_SIZE];
-            strcpy(prefix, COLOR_RED);
-            strcat(prefix, TEXT_BOLD);
-            log_(file, line, function, prefix, "CRITICAL", buffer);
+            log_(file, line, function, COLOR_RED TEXT_BOLD, "[C]", buffer);
             break;
     }
     
@@ -43,6 +40,7 @@ void Logger::_log(LogLevel log_level, const char* file, int line, const char* fu
 void Logger::log_(const char* file, int line, const char* function, const char* color, const char* prefix, char* buffer) {
     String formatted_message = formatter_.format({
         {"time", getTime()},
+        {"iso8601", getISO8601()},
         {"level", prefix},
         {"file", file},
         {"function", function},
@@ -70,6 +68,17 @@ String Logger::getTime() {
     strftime(buffer, 20, "%Y-%m-%d %H:%M:%S", localtime(&now));
     return String(buffer);
     
+}
+
+String Logger::getISO8601() {
+    char                buffer[32];
+    struct timeval      tv;
+    int                 len;
+
+    gettimeofday(&tv, nullptr);
+    len = strftime(buffer, sizeof(buffer), "%Y-%m-%dT%H:%M:%S", gmtime(&tv.tv_sec));
+    snprintf(&buffer[len], sizeof(buffer) - len, ".%03ldZ", tv.tv_usec / 1000);
+    return String(buffer);
 }
 
 void Logger::Formatter::setFormat(const String& format) {
